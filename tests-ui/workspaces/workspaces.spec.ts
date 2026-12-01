@@ -38,11 +38,13 @@ test.describe('Workspaces', () => {
     );
   });
 
-  // Files and skills share one tree (role=tree). Directories are treeitems whose
-  // toggle is a button named after the folder; files are clickable treeitems
+  // Files and skills share one tree (role=tree). Directories are treeitems that
+  // toggle on click and carry aria-expanded (their accessible name is the folder
+  // name followed by "New folder in <name> Delete <name>"); files are treeitems
   // whose accessible name starts with the file name (followed by size + "Delete …").
   function folder(page: Page, name: string) {
-    return page.getByRole('tree').getByRole('button', { name, exact: true });
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return page.getByRole('tree').getByRole('treeitem', { name: new RegExp(`^${escaped} New folder in `) });
   }
   function file(page: Page, name: string) {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
