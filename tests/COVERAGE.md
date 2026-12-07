@@ -20,7 +20,7 @@
 | MCP              | 15    | Complete |
 | Processors       | 17    | Complete |
 | Tools            | 15    | Complete |
-| Memory           | 20    | Complete (+4 extras: thread clone, search, observational-memory gating, buffer-status gating) |
+| Memory           | 21    | Complete (+4 extras: thread clone, search, observational-memory gating, buffer-status gating); OM without threadId pins known 500 (mastra-ai/mastra#32726) |
 | Scores           | 11    | Complete |
 | Observability    | 50    | Complete (+4 extras: branches, traces/light gating, trajectory, span scores; +10 discovery; +16 aggregations; +10 feedback/scores ingest/read; +3 logs; +7 traces); traces/score ⚠️ partial — only 400/500 negative cases, happy path untested (no registered trace-scorer) |
 | Editor builder   | 7     | ⚠️ Partial — 7 tests covering 3 of 7 routes (registries/settings/infrastructure); popular/search/preview/install untested (need `skills-sh` registry enabled in fixture) |
@@ -30,13 +30,13 @@
 | System           | 5     | `/system/api-schema` + `/system/packages` + channels gated |
 | Auth             | 2     | `/auth/capabilities` + `/auth/me` gated shape |
 | Providers        | 5     | tool-providers/processor-providers gated, platforms empty |
-| OpenAI compat    | 10    | NEW — `/api/v1/conversations` + `/api/v1/responses` |
+| OpenAI compat    | 10    | NEW — `/api/v1/conversations` + `/api/v1/responses` (unknown response → 404 `BRANCH_NOT_FOUND`) |
 | A2A              | 5     | NEW — agent card + `/api/a2a/:agentId` JSON-RPC message/send |
 | Embedders        | 1     | NEW — `/api/embedders` registry shape |
 | Vectors          | 1     | NEW — `/api/vectors` empty-registry shape |
 | Vector Store     | 0/7   | 🔒 Needs embedder + vector config (per-index endpoints) |
 | Logs             | 0/3   | 🔒 Needs logger transports |
-| **Total**        | **363** |      |
+| **Total**        | **364** |      |
 
 ### Coverage by `/api/*` route group (cross-reference)
 

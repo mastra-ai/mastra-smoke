@@ -166,23 +166,30 @@ describe('/api/v1 OpenAI Responses-compatible surface', () => {
       createdResponseIds.add(data.id);
     }, 45_000);
 
+    // Responses are stored as thread branches since mastra-ai/mastra#24046/#24112;
+    // unknown and inaccessible ids share one opaque not-found envelope.
+    const BRANCH_NOT_FOUND = {
+      code: 'BRANCH_NOT_FOUND',
+      message: 'Thread branch was not found or is not accessible.',
+    };
+
     it('GET /v1/responses/:id returns 404 for an unknown response', async () => {
-      const { status, data } = await fetchJson<{ error: string }>(
+      const { status, data } = await fetchJson<{ error: { code: string; message: string } }>(
         '/api/v1/responses/does-not-exist-smoke',
       );
       expect(status).toBe(404);
-      expect(data.error).toMatch(/does-not-exist-smoke/);
+      expect(data.error).toEqual(BRANCH_NOT_FOUND);
     });
 
     it('DELETE /v1/responses/:id returns 404 for an unknown response', async () => {
-      const { status, data } = await fetchJson<{ error: string }>(
+      const { status, data } = await fetchJson<{ error: { code: string; message: string } }>(
         '/api/v1/responses/does-not-exist-smoke',
         {
           method: 'DELETE',
         },
       );
       expect(status).toBe(404);
-      expect(data.error).toMatch(/does-not-exist-smoke/);
+      expect(data.error).toEqual(BRANCH_NOT_FOUND);
     });
   });
 });

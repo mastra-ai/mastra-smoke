@@ -331,3 +331,11 @@ fixed upstream (closed Nov 3). On `@mastra/core@1.85.0-alpha.2` /
 `mastra@1.40.1-alpha.3` step spans load again, and
 `tests-ui/observability/traces.spec.ts` › "span inspection within trace" is
 re-enabled.
+
+## 16. `GET /api/memory/observational-memory` 500s without `threadId` (upstream)
+
+**Tracked:** mastra-ai/mastra#32726 — first seen on `@mastra/core@1.88.0-alpha.7` / `@mastra/memory@1.43.0-alpha.4` (last good: `1.88.0-alpha.5`).
+
+For an agent with thread-scoped observational memory (the default), calling the route with `agentId` + `resourceId` and no `threadId` throws `ObservationalMemory (scope: 'thread') requires a threadId, but received an empty value. This is a bug — getThreadContext should have caught this earlier.` and returns 500. Previously it returned `200 {"record":null}`.
+
+`tests/memory/observational-memory.test.ts` now sends a `threadId` for the envelope check, and a companion test pins the 500. When the upstream fix ships, the companion test goes red: change it to the fixed contract (200/null or a 400) and resolve this entry.
