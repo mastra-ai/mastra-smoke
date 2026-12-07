@@ -13,7 +13,13 @@ test.describe('Logs', () => {
     await expect
       .poll(
         async () => {
-          const response = await request.get('/api/logs?transportId=memory&page=1&perPage=100');
+          // Logs are returned oldest-first; after a full suite the fresh entry sits
+          // well past page 1, so read the last page.
+          const head = await request.get('/api/logs?transportId=memory&page=1&perPage=1');
+          if (!head.ok()) return false;
+          const { total } = (await head.json()) as { total: number };
+          const lastPage = Math.max(1, Math.ceil(total / 100));
+          const response = await request.get(`/api/logs?transportId=memory&page=${lastPage}&perPage=100`);
           if (!response.ok()) return false;
           const data = (await response.json()) as { logs: Array<{ msg: string; level: number }> };
           return data.logs.some(({ msg, level }) => level === 50 && msg.includes('Intentional failure for smoke test'));
