@@ -10,7 +10,7 @@ class MemoryTransport extends LoggerTransport {
   private buffer: BaseLogMessage[] = [];
   private readonly capacity = 1000;
 
-  _transform(chunk: any, _encoding: string, callback: (error: Error | null, chunk: any) => void) {
+  _transform(chunk: any, _encoding: string, callback: (error?: Error | null, chunk?: unknown) => void) {
     try {
       const record =
         typeof chunk === 'string'
@@ -34,7 +34,10 @@ class MemoryTransport extends LoggerTransport {
     } catch {
       // ignore malformed chunks
     }
-    callback(null, chunk);
+    // Don't push the chunk downstream: nothing reads this transport's readable
+    // side, so forwarding fills the object-mode buffer (16 records) and the
+    // stream stops calling _transform — every later log would be dropped.
+    callback();
   }
 
   override async listLogs(args?: {
