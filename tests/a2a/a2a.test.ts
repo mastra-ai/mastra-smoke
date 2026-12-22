@@ -91,7 +91,13 @@ describe('A2A — JSON-RPC message bus', () => {
   }, 45_000);
 
   it('POST /a2a/:agentId rejects a payload with an unknown JSON-RPC method', async () => {
-    const { status, data } = await fetchJson<{ error: string; issues: Array<{ field: string }> }>(
+    // Invalid A2A requests get a JSON-RPC error over HTTP 200 (mastra-ai/mastra#33996).
+    const { status, data } = await fetchJson<{
+      jsonrpc: string;
+      id: string;
+      result?: unknown;
+      error: { code: number; message: string };
+    }>(
       '/api/a2a/test-agent',
       {
         method: 'POST',
@@ -104,10 +110,11 @@ describe('A2A — JSON-RPC message bus', () => {
       },
     );
 
-    expect(status).toBe(400);
-    expect(data.error).toBe('Invalid request body');
-    expect(Array.isArray(data.issues)).toBe(true);
-    expect(data.issues.some((i) => i.field === 'method')).toBe(true);
+    expect(status).toBe(200);
+    expect(data.jsonrpc).toBe('2.0');
+    expect(data.id).toBe('smoke-bad-method');
+    expect(data.error).toMatchObject({ code: -32601, message: 'Method not found' });
+    expect(data.result).toBeUndefined();
   });
 
   it('POST /a2a/:agentId returns 404 for an unknown agent', async () => {

@@ -257,7 +257,9 @@ test.describe('Datasets', () => {
 
     // Alert dialog and detail panel should close, item should be gone from list
     await expect(alertDialog).not.toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText('to_delete')).not.toBeVisible({ timeout: 10_000 });
+    // Count, not visibility: the list row and the closing panel can both still
+    // match for a moment, which is a strict-mode error for not.toBeVisible().
+    await expect(page.getByText('to_delete')).toHaveCount(0, { timeout: 10_000 });
 
     // The items-only detail page should show its empty state after deletion.
     await expect(page.getByRole('heading', { name: 'No items yet', level: 3 })).toBeVisible();

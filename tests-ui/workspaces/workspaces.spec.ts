@@ -149,6 +149,15 @@ test.describe('Workspaces', () => {
     // Increase timeout — network calls to skills.sh can be slow
     test.setTimeout(60_000);
 
+    // Install downloads from the live registry, so it can't run while that host is
+    // down (KNOWN_ISSUES.md #17). Only gateway errors and the server's own timeout
+    // count as an outage.
+    const registry = await request.get('/api/workspaces/test-workspace/skills-sh/popular?limit=1');
+    const registryDown =
+      [502, 503, 504].includes(registry.status()) ||
+      (registry.status() === 500 && (await registry.text()).includes('This operation was aborted'));
+    test.skip(registryDown, `skills registry is unreachable (HTTP ${registry.status()})`);
+
     // ── Mock the registry discovery endpoints so the test doesn't depend on
     //    what is trending on skills.sh. The install & remove endpoints still
     //    hit the real server (and the real skills.sh files API) so we validate
