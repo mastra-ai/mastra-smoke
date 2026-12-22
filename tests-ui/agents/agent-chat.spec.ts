@@ -8,6 +8,9 @@ import { agentView, fillAndSend, openAgentConfigPanel, waitForAssistantMessage, 
  * Advanced Settings button.
  */
 async function openModelSettings(page: Page) {
+  // The composer hides its secondary buttons unless it has focus, and sending a
+  // message drops focus.
+  await page.getByPlaceholder('Enter your message').click();
   await page.getByRole('button', { name: 'Model settings' }).click();
   await expect(page.getByRole('radio', { name: 'Generate' })).toBeVisible({ timeout: 5_000 });
 }

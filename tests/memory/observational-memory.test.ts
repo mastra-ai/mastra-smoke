@@ -22,14 +22,13 @@ describe('observational memory — observational-agent', () => {
     expect(data.record).toBeNull();
   });
 
-  // Known regression (mastra-ai/mastra#32726): without threadId a thread-scoped OM
-  // agent throws instead of returning { record: null }. This pins the current
-  // failure so it goes red once the fix ships — then expect 200/null (or a 400).
-  it('GET /memory/observational-memory without threadId still 500s (mastra-ai/mastra#32726)', async () => {
+  // Regressed to a 500 in core 1.88.0-alpha.7, since fixed (mastra-ai/mastra#32726).
+  it('GET /memory/observational-memory without threadId returns a null record', async () => {
     const { status, data } = await fetchJson<any>(
       `/api/memory/observational-memory?agentId=observational-agent&resourceId=${RESOURCE}`,
     );
-    expect(status).toBe(500);
-    expect(data.error).toMatch(/requires a threadId, but received an empty value/);
+    expect(status).toBe(200);
+    expect(data).toHaveProperty('record');
+    expect(data.record).toBeNull();
   });
 });

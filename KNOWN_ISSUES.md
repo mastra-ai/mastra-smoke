@@ -332,10 +332,15 @@ fixed upstream (closed Nov 3). On `@mastra/core@1.85.0-alpha.2` /
 `tests-ui/observability/traces.spec.ts` › "span inspection within trace" is
 re-enabled.
 
-## 16. `GET /api/memory/observational-memory` 500s without `threadId` (upstream)
+## 16. `GET /api/memory/observational-memory` 500'd without `threadId` (resolved)
 
-**Tracked:** mastra-ai/mastra#32726 — first seen on `@mastra/core@1.88.0-alpha.7` / `@mastra/memory@1.43.0-alpha.4` (last good: `1.88.0-alpha.5`).
+**Tracked:** mastra-ai/mastra#32726 (closed). Regressed in `@mastra/core@1.88.0-alpha.7`; verified fixed on `1.92.0-alpha.10`, which returns `200 {"record":null}` again. `tests/memory/observational-memory.test.ts` asserts that with and without a `threadId`.
 
-For an agent with thread-scoped observational memory (the default), calling the route with `agentId` + `resourceId` and no `threadId` throws `ObservationalMemory (scope: 'thread') requires a threadId, but received an empty value. This is a bug — getThreadContext should have caught this earlier.` and returns 500. Previously it returned `200 {"record":null}`.
+## 17. Skills registry host is down; timeouts surface as 500 (upstream)
 
-`tests/memory/observational-memory.test.ts` now sends a `threadId` for the envelope check, and a companion test pins the 500. When the upstream fix ships, the companion test goes red: change it to the fixed contract (200/null or a 400) and resolve this entry.
+**Tracked:** mastra-ai/mastra#34299. `skills-api-production.up.railway.app`, which backs the workspace `skills-sh` routes, has not responded since 2026-12-17. The server aborts after 10s and returns `500 {"error":"This operation was aborted"}` instead of a gateway status.
+
+- `tests/workspaces/skills-registry.test.ts` accepts that exact 500 body as an outage. Any other 500 still fails.
+- `tests-ui/workspaces/workspaces.spec.ts` › "skills tab: install skill from registry and remove it" checks the registry first and skips while it is down. It runs again by itself once the host is back.
+
+When timeouts map to a gateway status upstream, drop the 500 handling from both.
